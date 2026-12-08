@@ -11,13 +11,14 @@
 | 模块 | 说明 |
 |---|---|
 | **知识广场** | 知识点树状图（章节 → 子主题 → 知识点），点击进入讲解页 |
-| **知识点详情** | 概念讲解 + LaTeX 公式渲染 + 关联教学视频（Media3 ExoPlayer） |
+| **知识点详情** | 概念讲解 + LaTeX 公式渲染 + 关联教学视频（`VideoView` 读 assets） |
 | **水平测试** | 知识点级自测，记录掌握/薄弱状态 |
 | **复习** | 按薄弱知识点生成复习清单，汇总历史错题 |
 | **在线问答** | 接 Dify 对话应用，SSE 流式输出，自动过滤 `<think>` 思考片段 |
 | **图片识别** | CameraX 拍照 / 相册选图 → 上传 → AI 批改作业，流式返回讲解 |
 | **我的空间** | 学习统计、错题库、薄弱知识点 |
-| **设置** | 主题、日志查看 |
+
+底部导航共 6 项，与上表一一对应。
 
 ---
 
@@ -25,17 +26,18 @@
 
 | 层 | 选型 |
 |---|---|
-| 语言 / UI | Kotlin 2.x · Jetpack Compose · Material 3 |
+| 语言 / UI | Kotlin · Jetpack Compose · Material 3 |
 | 导航 | Navigation Compose（单 Activity） |
-| 网络 | OkHttp 4（手写 SSE 流式解析）· Retrofit |
-| 本地存储 | Room |
+| 网络 | OkHttp 4（手写 SSE 流式解析） |
 | 相机 | CameraX 1.3 |
-| 视频 | Media3 ExoPlayer |
+| 视频 | 框架自带 `VideoView` + `MediaPlayer`（从 assets 读） |
 | 公式渲染 | AndroidMath（LaTeX → 原生渲染）+ 自写降级渲染器 |
 | 图片加载 | Coil |
-| 权限 | Accompanist Permissions |
+| 权限 | `rememberLauncherForActivityResult`（androidx.activity） |
 
 最低 API 24（Android 7.0），target API 36。
+
+> `build.gradle.kts` 里的 **Room / Retrofit / Media3 / Accompanist** 目前只是声明了依赖，代码里没有任何引用——详见文末「已知限制」。
 
 ---
 
@@ -66,9 +68,9 @@ app/src/main/java/com/example/mathassistant/
 
 ### 1. 环境
 
-- Android Studio（Ladybug 或更新）
-- JDK 17
+- Android Studio（Ladybug 或更新，自带 JDK 17 用于跑 Gradle）
 - Android SDK：compileSdk 36，minSdk 24
+- 源码编译目标是 **Java 11**（`compileOptions` / `kotlinOptions.jvmTarget`）
 
 ### 2. 配置 API Key
 
@@ -109,16 +111,20 @@ Gradle 会读取这个文件并注入 `BuildConfig.DIFY_CHAT_API_KEY` 等字段�
 
 ## 已知限制
 
-- **数据全部在本地**：知识点、错题、学习记录没有云同步，换设备即丢失。
-- **视频资源不在仓库内**：`VideoManager` 里写的是相对路径，教学视频需要手动放进 `app/src/main/assets/videos/` 或改成本地路径。
+- **数据全部在本地内存**：知识点、错题、学习记录没有持久化，杀掉进程就没了。`Room` 依赖已声明但没用上，这是下一步最该补的一块。
+- **视频资源不在仓库内**：教学视频需要放到 `app/src/main/assets/teaching_video/`（`VideoManager` 按这个目录名找）。仓库里没有视频，所以知识点详情页的视频区域是空的。
+- **视频路径有两套写法**：`VideoManager.getVideoPath()` 拼的是 `android.resource://.../raw/xxx`，但详情页实际用 `assets.openFd()` 读，两者对不上。目前能跑的只有 assets 那条路。
+- **两个页面没接入导航**：`SettingsScreen` 和 `LatexTestScreen` 写好了但没有任何路由指向它们，属于死代码。
 - **Dify 是唯一的外部依赖**：换服务商只需改 `config.properties` 与两个 `*ApiService` 的请求体格式。
 
 ---
 
 ## 后续计划
 
-- [ ] Room 持久化落地（现在部分页面还是内存态）
-- [ ] 用户系统 + 错题云同步
+- [ ] Room 落地（依赖已声明，代码还没接）
+- [ ] 清掉未使用的依赖：Retrofit / Media3 / Accompanist
+- [ ] 补回 SettingsScreen 的导航入口，或删掉死代码
+- [ ] 视频路径统一到 assets 一套
 - [ ] 知识点数据外置为 JSON，支持热更新
 - [ ] 单元测试覆盖 `KnowledgePointManager`
 
