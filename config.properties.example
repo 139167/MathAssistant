@@ -1,0 +1,16 @@
+# API 配置示例
+# 用法：复制本文件为 config.properties，填入自己的值
+#   Windows:  Copy-Item config.properties.example config.properties
+#   macOS/Linux: cp config.properties.example config.properties
+#
+# config.properties 已被 .gitignore 忽略，不会被提交。
+
+# Dify 应用 API Key（用于在线问答）
+# 获取方式：Dify 控制台 → 应用 → 访问 API → API 密钥
+DIFY_CHAT_API_KEY=app-xxxxxxxxxxxxxxxxxxxxxxxx
+
+# Dify 应用 API Key（用于图片批改，可与上面相同）
+DIFY_IMAGE_API_KEY=app-xxxxxxxxxxxxxxxxxxxxxxxx
+
+# Dify API 基础地址（不要带结尾斜杠）
+DIFY_BASE_URL=http://your-dify-host/v1

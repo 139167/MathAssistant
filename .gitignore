@@ -1,0 +1,33 @@
+# ===== Gradle / 构建产物 =====
+.gradle/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.log
+
+# ===== 本地配置与密钥（务必忽略）=====
+config.properties
+local.properties
+.env
+
+# ===== IDE =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# ===== 系统 =====
+.DS_Store
+Thumbs.db
+
+# ===== 原生 =====
+.externalNativeBuild/
+.cxx/
+*.so
+obj/
